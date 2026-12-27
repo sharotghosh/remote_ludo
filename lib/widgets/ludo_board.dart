@@ -26,6 +26,7 @@ class LudoBoard extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTapUp: (details) => _tap(details.localPosition / cell, tokens),
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 const Positioned.fill(
                   child: CustomPaint(painter: _BoardPainter()),
@@ -35,9 +36,10 @@ class LudoBoard extends StatelessWidget {
                     key: ValueKey('${t.color.name}-${t.index}'),
                     duration: const Duration(milliseconds: 140),
                     left: (t.centre.dx - t.scale / 2) * cell,
-                    top: (t.centre.dy - t.scale / 2) * cell,
+                    // A pawn is taller than wide; its base sits on the square.
+                    top: (t.centre.dy - t.scale * 0.85) * cell,
                     width: t.scale * cell,
-                    height: t.scale * cell,
+                    height: t.scale * 1.25 * cell,
                     child: TokenWidget(
                       color: t.color,
                       number: t.index + 1,
@@ -57,7 +59,11 @@ class LudoBoard extends StatelessWidget {
     final groups = <Offset, List<(PlayerColor, int)>>{};
     for (final color in game.state.players) {
       for (var i = 0; i < GameRules.tokensPerPlayer; i++) {
-        final p = BoardGeometry.tokenCentre(color, i, game.progressOf(color, i));
+        final p = BoardGeometry.tokenCentre(
+          color,
+          i,
+          game.progressOf(color, i),
+        );
         groups.putIfAbsent(Offset(p.x, p.y), () => []).add((color, i));
       }
     }
@@ -70,17 +76,22 @@ class LudoBoard extends StatelessWidget {
         final spread = members.length == 1
             ? Offset.zero
             : Offset(cos(angle), sin(angle)) * 0.24;
-        placed.add(_Placed(
-          color,
-          index,
-          centre + spread,
-          members.length == 1 ? 0.82 : 0.6,
-          color == game.state.currentPlayer && movable.contains(index),
-        ));
+        placed.add(
+          _Placed(
+            color,
+            index,
+            centre + spread,
+            members.length == 1 ? 0.82 : 0.6,
+            color == game.state.currentPlayer && movable.contains(index),
+          ),
+        );
       }
     });
-    // Movable tokens are drawn last so that they are on top.
-    placed.sort((a, b) => (a.movable ? 1 : 0) - (b.movable ? 1 : 0));
+    // Lower tokens overlap higher ones; movable tokens are drawn last.
+    placed.sort((a, b) {
+      if (a.movable != b.movable) return a.movable ? 1 : -1;
+      return a.centre.dy.compareTo(b.centre.dy);
+    });
     return placed;
   }
 
@@ -117,41 +128,95 @@ class _BoardPainter extends CustomPainter {
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Color(0xFF616161);
+      ..color = const Color(0xFFB7A98C);
     Paint fill(Color c) => Paint()..color = c;
+    Color shade(Color c, double t) => Color.lerp(c, Colors.black, t)!;
+    Color tint(Color c, double t) => Color.lerp(c, Colors.white, t)!;
+    Paint glossy(Color c, Rect r) => Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [tint(c, 0.22), c, shade(c, 0.22)],
+      ).createShader(r);
     Rect cellRect(Cell c) => Rect.fromLTWH(c.col * u, c.row * u, u, u);
-    void square(Cell c, Color colour) {
-      canvas.drawRect(cellRect(c), fill(colour));
-      canvas.drawRect(cellRect(c), line);
+    void square(Cell c, Color? colour) {
+      final r = cellRect(c);
+      canvas.drawRect(
+        r,
+        colour == null ? fill(const Color(0xFFFFFBF2)) : glossy(colour, r),
+      );
+      canvas.drawRect(r, line);
     }
 
-    canvas.drawRect(Offset.zero & size, fill(Colors.white));
+    // Board base with a soft shadow and a gold frame.
+    final board = Offset.zero & size;
+    final frame = RRect.fromRectAndRadius(
+      board.inflate(u * 0.18),
+      Radius.circular(u * 0.35),
+    );
+    canvas.drawShadow(Path()..addRRect(frame), Colors.black, 8, false);
+    canvas.drawRRect(frame, glossy(const Color(0xFFD9A93A), board));
+    canvas.drawRect(board, fill(const Color(0xFFFFFBF2)));
+
     for (final cell in BoardGeometry.track) {
-      square(cell, Colors.white);
+      square(cell, null);
     }
     for (final color in PlayerColor.values) {
       final o = BoardGeometry.yardOrigin(color);
       final yard = Rect.fromLTWH(o.col * u, o.row * u, 6 * u, 6 * u);
-      canvas.drawRect(yard, fill(color.paint));
-      canvas.drawRect(yard.deflate(u), fill(Colors.white));
+      canvas.drawRect(yard, glossy(color.paint, yard));
+      final inner = RRect.fromRectAndRadius(
+        yard.deflate(u * 0.8),
+        Radius.circular(u * 0.9),
+      );
+      canvas.drawRRect(
+        inner.shift(Offset(0, u * 0.12)),
+        fill(shade(color.paint, 0.35)),
+      );
+      canvas.drawRRect(inner, fill(const Color(0xFFFFFBF2)));
       for (var i = 0; i < GameRules.tokensPerPlayer; i++) {
         final p = BoardGeometry.tokenCentre(color, i, GameRules.yard);
-        canvas.drawCircle(Offset(p.x * u, p.y * u), u * 0.55,
-            fill(color.paint.withValues(alpha: 0.3)));
+        final spot = Offset(p.x * u, p.y * u);
+        canvas.drawCircle(spot, u * 0.68, fill(color.paint));
+        canvas.drawCircle(spot, u * 0.52, fill(tint(color.paint, 0.55)));
       }
-      square(BoardGeometry.track[GameRules.startSquare[color]!], color.paint);
+      final start = BoardGeometry.track[GameRules.startSquare[color]!];
+      square(start, color.paint);
       for (final cell in BoardGeometry.homeColumn(color)) {
         square(cell, color.paint);
       }
     }
     for (final s in GameRules.safeSquares) {
-      _star(canvas, cellRect(BoardGeometry.track[s]).center, u * 0.38,
-          fill(const Color(0xFF9E9E9E)));
+      final onColour = GameRules.startSquare.containsValue(s);
+      _star(
+        canvas,
+        cellRect(BoardGeometry.track[s]).center,
+        u * 0.38,
+        fill(onColour ? Colors.white : const Color(0xFFD9A93A)),
+      );
     }
 
-    // Centre: one triangle per colour.
+    // An arrow beside each home column shows where that colour turns in.
+    for (final color in PlayerColor.values) {
+      final entry = BoardGeometry
+          .track[GameRules.trackSquare(color, GameRules.lastTrackProgress)!];
+      final towards = BoardGeometry.homeColumn(color).first;
+      _arrow(
+        canvas,
+        cellRect(entry).center,
+        Offset(
+          (towards.col - entry.col).toDouble(),
+          (towards.row - entry.row).toDouble(),
+        ),
+        u,
+        fill(color.paint),
+      );
+    }
+
+    // Centre: one triangle per colour, with a gold medallion.
     final a = 6 * u, b = 9 * u;
     final mid = Offset(7.5 * u, 7.5 * u);
+    final centre = Rect.fromLTRB(a, a, b, b);
     final corners = {
       PlayerColor.red: (Offset(a, b), Offset(a, a)),
       PlayerColor.green: (Offset(a, a), Offset(b, a)),
@@ -164,9 +229,31 @@ class _BoardPainter extends CustomPainter {
         ..lineTo(pair.$2.dx, pair.$2.dy)
         ..lineTo(mid.dx, mid.dy)
         ..close();
-      canvas.drawPath(path, fill(color.paint));
+      canvas.drawPath(path, glossy(color.paint, centre));
       canvas.drawPath(path, line);
     });
+    canvas.drawCircle(mid, u * 0.42, fill(const Color(0xFFD9A93A)));
+    _star(canvas, mid, u * 0.3, fill(Colors.white));
+  }
+
+  void _arrow(
+    Canvas canvas,
+    Offset c,
+    Offset direction,
+    double u,
+    Paint paint,
+  ) {
+    final side = Offset(-direction.dy, direction.dx);
+    final tip = c + direction * (u * 0.32);
+    final back = c - direction * (u * 0.22);
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo((back + side * (u * 0.28)).dx, (back + side * (u * 0.28)).dy)
+        ..lineTo((back - side * (u * 0.28)).dx, (back - side * (u * 0.28)).dy)
+        ..close(),
+      paint,
+    );
   }
 
   void _star(Canvas canvas, Offset c, double r, Paint paint) {

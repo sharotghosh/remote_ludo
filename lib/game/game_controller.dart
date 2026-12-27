@@ -33,12 +33,14 @@ class GameController extends ChangeNotifier {
   bool _disposed = false;
   bool _rolling = false;
   int? _lastRoll;
+  PlayerColor? _lastRoller;
   String _message = '';
   ({int index, int progress})? _walking;
 
   GameState get state => _state;
   bool get rolling => _rolling;
   int? get lastRoll => _lastRoll;
+  PlayerColor? get lastRoller => _lastRoller;
   String get message => _message;
   bool get canRoll => !_busy && _state.phase == TurnPhase.awaitingRoll;
   List<int> get movableTokens => _busy ? const [] : engine.legalMoves(_state);
@@ -87,10 +89,12 @@ class GameController extends ChangeNotifier {
 
     _state = result.state;
     _lastRoll = value;
+    _lastRoller = player;
     _rolling = false;
     _busy = false;
     _message = switch (result.event) {
-      GameEvent.threeSixes => 'Three sixes in a row. ${player.label} loses the turn.',
+      GameEvent.threeSixes =>
+        'Three sixes in a row. ${player.label} loses the turn.',
       GameEvent.noMove => '${player.label} rolled $value: no move possible.',
       _ => '${player.label} rolled $value. Choose a token.',
     };
@@ -128,7 +132,8 @@ class GameController extends ChangeNotifier {
     _state = result.state;
     _message = switch (result.event) {
       GameEvent.captured => '${player.label} captured a token and rolls again!',
-      GameEvent.reachedHome => '${player.label} got a token home and rolls again!',
+      GameEvent.reachedHome =>
+        '${player.label} got a token home and rolls again!',
       GameEvent.playerFinished => '${player.label} has finished!',
       GameEvent.gameOver => '${_state.ranking.first.label} wins the game!',
       _ => '${_state.currentPlayer.label} to roll.',
@@ -148,6 +153,7 @@ class GameController extends ChangeNotifier {
     _rolling = false;
     _walking = null;
     _lastRoll = null;
+    _lastRoller = null;
     _message = '${_state.currentPlayer.label} to roll.';
   }
 

@@ -55,7 +55,8 @@ class _DiceWidgetState extends State<DiceWidget>
     return Semantics(
       button: true,
       enabled: widget.onTap != null,
-      label: 'Roll dice for ${widget.color.label}'
+      label:
+          'Roll dice for ${widget.color.label}'
           '${value == null ? '' : '. Last roll $value'}',
       child: InkWell(
         onTap: widget.onTap,
@@ -93,7 +94,9 @@ class _DicePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final face = RRect.fromRectAndRadius(
-        Offset.zero & size, Radius.circular(size.width * 0.2));
+      Offset.zero & size,
+      Radius.circular(size.width * 0.2),
+    );
     canvas.drawRRect(face, Paint()..color = colour);
     final white = Paint()..color = Colors.white;
     final u = size.width / 4;

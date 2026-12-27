@@ -15,14 +15,16 @@ const green = PlayerColor.green;
 GameState position({
   List<int> r = const [-1, -1, -1, -1],
   List<int> g = const [-1, -1, -1, -1],
-}) =>
-    GameState(gameId: 't', players: [red, green], tokens: {red: r, green: g});
+}) => GameState(gameId: 't', players: [red, green], tokens: {red: r, green: g});
 
 void main() {
   group('setup', () {
     test('two, three and four players in clockwise order', () {
-      final g = engine.newGame(
-          [PlayerColor.blue, red, PlayerColor.yellow], gameId: 'a');
+      final g = engine.newGame([
+        PlayerColor.blue,
+        red,
+        PlayerColor.yellow,
+      ], gameId: 'a');
       expect(g.players, [red, PlayerColor.yellow, PlayerColor.blue]);
       expect(engine.newGame(PlayerColor.values, gameId: 'b').players.length, 4);
       expect(() => engine.newGame([red], gameId: 'c'), throwsArgumentError);
@@ -90,7 +92,9 @@ void main() {
         final greenProgress = (square - 13 + 52) % 52;
         if (greenProgress > 50) continue;
         final s = position(
-            r: [target - 1, -1, -1, -1], g: [greenProgress, -1, -1, -1]);
+          r: [target - 1, -1, -1, -1],
+          g: [greenProgress, -1, -1, -1],
+        );
         final r = engine.applyMove(engine.applyRoll(s, 1).state, 0);
         expect(r.event, GameEvent.moved);
         expect(r.state.tokens[green]![0], greenProgress);
@@ -173,7 +177,10 @@ void main() {
       expect(t.toSet().length, 52);
       for (var i = 0; i < 52; i++) {
         final a = t[i], b = t[(i + 1) % 52];
-        expect((a.col - b.col).abs() <= 1 && (a.row - b.row).abs() <= 1, isTrue);
+        expect(
+          (a.col - b.col).abs() <= 1 && (a.row - b.row).abs() <= 1,
+          isTrue,
+        );
       }
     });
 

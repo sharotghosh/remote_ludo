@@ -28,28 +28,31 @@ abstract final class BoardGeometry {
 
   /// The five coloured squares leading to the centre.
   static List<Cell> homeColumn(PlayerColor color) => [
-        for (var i = 1; i <= 5; i++)
-          switch (color) {
-            PlayerColor.red => (col: i, row: 7),
-            PlayerColor.green => (col: 7, row: i),
-            PlayerColor.yellow => (col: 14 - i, row: 7),
-            PlayerColor.blue => (col: 7, row: 14 - i),
-          },
-      ];
+    for (var i = 1; i <= 5; i++)
+      switch (color) {
+        PlayerColor.red => (col: i, row: 7),
+        PlayerColor.green => (col: 7, row: i),
+        PlayerColor.yellow => (col: 14 - i, row: 7),
+        PlayerColor.blue => (col: 7, row: 14 - i),
+      },
+  ];
 
   /// Top-left cell of a colour's 6 x 6 yard.
   static Cell yardOrigin(PlayerColor color) => switch (color) {
-        PlayerColor.red => (col: 0, row: 0),
-        PlayerColor.green => (col: 9, row: 0),
-        PlayerColor.yellow => (col: 9, row: 9),
-        PlayerColor.blue => (col: 0, row: 9),
-      };
+    PlayerColor.red => (col: 0, row: 0),
+    PlayerColor.green => (col: 9, row: 0),
+    PlayerColor.yellow => (col: 9, row: 9),
+    PlayerColor.blue => (col: 0, row: 9),
+  };
 
   /// Centre of a token, in grid units.
   static BoardPoint tokenCentre(PlayerColor color, int index, int progress) {
     if (progress == GameRules.yard) {
       final o = yardOrigin(color);
-      return (x: o.col + 2.0 + (index % 2) * 2, y: o.row + 2.0 + (index ~/ 2) * 2);
+      return (
+        x: o.col + 2.0 + (index % 2) * 2,
+        y: o.row + 2.0 + (index ~/ 2) * 2,
+      );
     }
     if (progress == GameRules.home) {
       return switch (color) {

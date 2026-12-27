@@ -3,7 +3,16 @@ import '../models/player.dart';
 import 'game_rules.dart';
 import 'token_logic.dart';
 
-enum GameEvent { chooseToken, noMove, threeSixes, moved, captured, reachedHome, playerFinished, gameOver }
+enum GameEvent {
+  chooseToken,
+  noMove,
+  threeSixes,
+  moved,
+  captured,
+  reachedHome,
+  playerFinished,
+  gameOver,
+}
 
 typedef TurnResult = ({GameState state, GameEvent event});
 
@@ -67,8 +76,10 @@ class LudoEngine {
     }
     final mover = state.currentPlayer;
     final dice = state.dice!;
-    final target =
-        TokenLogic.destination(state.tokens[mover]![tokenIndex], dice)!;
+    final target = TokenLogic.destination(
+      state.tokens[mover]![tokenIndex],
+      dice,
+    )!;
     final captured = TokenLogic.capturedBy(state, mover, target);
 
     final tokens = {
@@ -106,8 +117,8 @@ class LudoEngine {
     final event = captured.isNotEmpty
         ? GameEvent.captured
         : reachedHome
-            ? GameEvent.reachedHome
-            : GameEvent.moved;
+        ? GameEvent.reachedHome
+        : GameEvent.moved;
     return (state: next, event: event);
   }
 
@@ -120,10 +131,10 @@ class LudoEngine {
   }
 
   GameState _rollAgain(GameState s) => s.copyWith(
-        phase: TurnPhase.awaitingRoll,
-        clearDice: true,
-        turnNumber: s.turnNumber + 1,
-      );
+    phase: TurnPhase.awaitingRoll,
+    clearDice: true,
+    turnNumber: s.turnNumber + 1,
+  );
 
   GameState _passTurn(GameState s) {
     var index = s.currentIndex;

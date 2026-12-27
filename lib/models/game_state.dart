@@ -14,12 +14,11 @@ class GameState {
     this.dice,
     this.consecutiveSixes = 0,
     List<PlayerColor> ranking = const [],
-  })  : players = List.unmodifiable(players),
-        tokens = Map.unmodifiable({
-          for (final e in tokens.entries)
-            e.key: List<int>.unmodifiable(e.value),
-        }),
-        ranking = List.unmodifiable(ranking);
+  }) : players = List.unmodifiable(players),
+       tokens = Map.unmodifiable({
+         for (final e in tokens.entries) e.key: List<int>.unmodifiable(e.value),
+       }),
+       ranking = List.unmodifiable(ranking);
 
   final String gameId;
   final List<PlayerColor> players;

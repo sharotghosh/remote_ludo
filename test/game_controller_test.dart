@@ -20,11 +20,11 @@ class ManualDice implements DiceSource {
 }
 
 GameController make(DiceSource dice) => GameController(
-      players: [PlayerColor.red, PlayerColor.green],
-      diceSourceFor: (_) => dice,
-      rollDelay: Duration.zero,
-      stepDelay: Duration.zero,
-    );
+  players: [PlayerColor.red, PlayerColor.green],
+  diceSourceFor: (_) => dice,
+  rollDelay: Duration.zero,
+  stepDelay: Duration.zero,
+);
 
 void main() {
   test('waits for the dice and ignores extra taps', () async {
