@@ -12,6 +12,7 @@ class PlayerCard extends StatelessWidget {
     required this.active,
     required this.place,
     required this.remote,
+    required this.team,
     required this.dice,
     required this.rolling,
     required this.onRoll,
@@ -25,6 +26,9 @@ class PlayerCard extends StatelessWidget {
   /// 1, 2, 3... once finished, otherwise 0.
   final int place;
 
+  /// 1 or 2 in a team game, otherwise null.
+  final int? team;
+
   /// Dice chosen by the remote controller. Always shown to the players.
   final bool remote;
 
@@ -33,34 +37,19 @@ class PlayerCard extends StatelessWidget {
   final bool rolling;
   final VoidCallback? onRoll;
 
-  static const _gold = Color(0xFFFFCA45);
-
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurface;
+    return Container(
       width: 164,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(color.paint, Colors.black, 0.25)!,
-            Color.lerp(color.paint, Colors.black, 0.55)!,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: active ? _gold : Colors.white24,
-          width: active ? 3 : 1.5,
+          color: active ? color.paint : theme.colorScheme.outlineVariant,
+          width: 2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: active ? _gold.withValues(alpha: 0.55) : Colors.black38,
-            blurRadius: active ? 14 : 6,
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -69,41 +58,14 @@ class PlayerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                FittedBox(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        color.label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      if (remote)
-                        const Padding(
-                          padding: EdgeInsets.only(left: 4),
-                          child: Icon(
-                            Icons.settings_remote,
-                            size: 16,
-                            color: _gold,
-                            semanticLabel: 'Remote dice',
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                Text(color.label, style: theme.textTheme.titleSmall),
+                if (team != null)
+                  Text('Team $team', style: theme.textTheme.bodySmall),
+                // Players must be able to see whose dice are not random.
+                if (remote) Text('Remote', style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 if (place > 0)
-                  Text(
-                    '#$place',
-                    style: const TextStyle(
-                      color: _gold,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                  )
+                  Text('#$place', style: theme.textTheme.titleMedium)
                 else
                   // One dot for each token that has reached home.
                   Semantics(
@@ -117,8 +79,8 @@ class PlayerCard extends StatelessWidget {
                               i < homeCount
                                   ? Icons.circle
                                   : Icons.circle_outlined,
-                              size: 12,
-                              color: i < homeCount ? _gold : Colors.white54,
+                              size: 10,
+                              color: i < homeCount ? color.paint : ink,
                             ),
                           ),
                       ],

@@ -45,10 +45,13 @@ class GameController extends ChangeNotifier {
   bool get canRoll => !_busy && _state.phase == TurnPhase.awaitingRoll;
   List<int> get movableTokens => _busy ? const [] : engine.legalMoves(_state);
 
+  /// Whose tokens the current turn moves (the partner, once you finish).
+  PlayerColor get movingColor => engine.movingColor(_state);
+
   /// Token position to draw, including the in-between steps of a move.
   int progressOf(PlayerColor color, int index) {
     final walk = _walking;
-    if (walk != null && color == _state.currentPlayer && index == walk.index) {
+    if (walk != null && color == movingColor && index == walk.index) {
       return walk.progress;
     }
     return _state.tokens[color]![index];
@@ -103,7 +106,7 @@ class GameController extends ChangeNotifier {
     // If every choice does the same thing, do not make the player tap.
     final moves = engine.legalMoves(_state);
     if (moves.isNotEmpty &&
-        moves.map((i) => _state.tokens[player]![i]).toSet().length == 1) {
+        moves.map((i) => _state.tokens[movingColor]![i]).toSet().length == 1) {
       await move(moves.first);
     }
   }
@@ -112,7 +115,7 @@ class GameController extends ChangeNotifier {
     if (!movableTokens.contains(tokenIndex)) return;
     final game = _games;
     final player = _state.currentPlayer;
-    final from = _state.tokens[player]![tokenIndex];
+    final from = _state.tokens[movingColor]![tokenIndex];
     final dice = _state.dice!;
     _busy = true;
 
@@ -135,7 +138,11 @@ class GameController extends ChangeNotifier {
       GameEvent.reachedHome =>
         '${player.label} got a token home and rolls again!',
       GameEvent.playerFinished => '${player.label} has finished!',
-      GameEvent.gameOver => '${_state.ranking.first.label} wins the game!',
+      GameEvent.gameOver =>
+        _state.teamPlay
+            ? '${_state.ranking[0].label} and ${_state.ranking[1].label} '
+                  'win the game!'
+            : '${_state.ranking.first.label} wins the game!',
       _ => '${_state.currentPlayer.label} to roll.',
     };
     notifyListeners();

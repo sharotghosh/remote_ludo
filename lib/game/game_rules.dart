@@ -18,6 +18,10 @@ abstract final class GameRules {
   /// Four start squares and four star squares. No captures here.
   static const safeSquares = {0, 8, 13, 21, 26, 34, 39, 47};
 
+  /// The diagonal colour: the team mate in a four player game.
+  static PlayerColor partnerOf(PlayerColor color) =>
+      PlayerColor.values[(color.index + 2) % PlayerColor.values.length];
+
   /// Shared-track square (0-51), or null if the token is not on the track.
   static int? trackSquare(PlayerColor color, int progress) {
     if (progress < 0 || progress > lastTrackProgress) return null;

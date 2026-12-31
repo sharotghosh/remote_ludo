@@ -137,6 +137,51 @@ void main() {
     });
   });
 
+  group('teams of two', () {
+    const yellow = PlayerColor.yellow;
+    const blue = PlayerColor.blue;
+    const home = [56, 56, 56, 56];
+    const yard = [-1, -1, -1, -1];
+    GameState four({
+      List<int> r = yard,
+      List<int> g = yard,
+      List<int> y = yard,
+    }) => GameState(
+      gameId: 't',
+      players: PlayerColor.values,
+      tokens: {red: r, green: g, yellow: y, blue: yard},
+    );
+
+    test('partners are diagonal and cannot capture each other', () {
+      expect(GameRules.partnerOf(red), yellow);
+      expect(GameRules.partnerOf(green), blue);
+      // Yellow progress 31 is shared square (26 + 31) % 52 = 5 = Red 5.
+      final s = four(r: [2, -1, -1, -1], y: [31, -1, -1, -1]);
+      final r = engine.applyMove(engine.applyRoll(s, 3).state, 0);
+      expect(r.event, GameEvent.moved);
+      expect(r.state.tokens[yellow]![0], 31);
+    });
+
+    test('a finished player moves the partner, and both must finish', () {
+      var r = engine.applyMove(
+        engine.applyRoll(four(r: [56, 56, 56, 55]), 1).state,
+        3,
+      );
+      expect(r.event, GameEvent.reachedHome);
+      expect(r.state.ranking.length, 0);
+      expect(engine.movingColor(r.state), yellow);
+      r = engine.applyMove(engine.applyRoll(r.state, 6).state, 0);
+      expect(r.state.tokens[yellow]![0], 0);
+    });
+
+    test('the last token of the team wins it', () {
+      final s = four(r: home, y: [56, 56, 56, 55]);
+      final r = engine.applyMove(engine.applyRoll(s, 1).state, 3);
+      expect(r.event, GameEvent.gameOver);
+      expect(r.state.ranking, [red, yellow, green, blue]);
+    });
+  });
+
   group('validation', () {
     test('rejects bad dice, wrong phase and illegal tokens', () {
       expect(() => engine.applyRoll(position(), 0), throwsArgumentError);

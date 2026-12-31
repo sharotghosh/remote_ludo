@@ -11,12 +11,18 @@ Checked during development: 21 engine, controller and socket tests with Dart
 analysis of `lib/` against Flutter 3.47.9. `flutter test`, the screen test and
 the Android build first run in your GitHub build.
 
+## Four players: 2 v 2
+
+Red + Yellow against Green + Blue. Partners cannot capture each other. A player
+whose tokens are all home keeps rolling and moves the partner's tokens. The team
+wins when all eight tokens are home.
+
 ## Using the remote
 
 1. Install the same APK on both phones. Join both to the same Wi-Fi, or turn on
    Phone 1's hotspot and join Phone 2 to it.
 2. Phone 1: Play Ludo, choose players, tap the remote icon at the top.
-3. Phone 2: Remote Controller, type the address and PIN, Connect.
+3. Phone 2: open the top-right menu, Remote controller, type the address and PIN, Connect.
 4. Phone 1: ALLOW.
 5. Phone 2: SELECT PLAYER tab, switch on the colours. DICE NUMBER tab: when a
    colour's turn arrives, pick a number and SEND DICE.

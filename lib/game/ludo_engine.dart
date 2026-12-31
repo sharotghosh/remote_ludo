@@ -37,7 +37,16 @@ class LudoEngine {
     );
   }
 
-  /// Token indexes that may move with the current dice value.
+  /// Whose tokens the current turn moves. In a team game, a player with all
+  /// tokens home plays for their partner.
+  PlayerColor movingColor(GameState state) {
+    final current = state.currentPlayer;
+    return state.teamPlay && _allHome(state.tokens[current]!)
+        ? GameRules.partnerOf(current)
+        : current;
+  }
+
+  /// Token indexes (of [movingColor]) that may use the current dice value.
   List<int> legalMoves(GameState state) {
     if (state.phase != TurnPhase.awaitingMove) return const [];
     return _movable(state, state.dice!);
@@ -74,7 +83,7 @@ class LudoEngine {
     if (!legalMoves(state).contains(tokenIndex)) {
       throw StateError('Token $tokenIndex cannot move now.');
     }
-    final mover = state.currentPlayer;
+    final mover = movingColor(state);
     final dice = state.dice!;
     final target = TokenLogic.destination(
       state.tokens[mover]![tokenIndex],
@@ -91,7 +100,25 @@ class LudoEngine {
     }
     var next = state.copyWith(tokens: tokens);
 
-    if (tokens[mover]!.every((p) => p == GameRules.home)) {
+    if (state.teamPlay) {
+      final partner = GameRules.partnerOf(mover);
+      if (_allHome(tokens[mover]!) && _allHome(tokens[partner]!)) {
+        final winners = [state.currentPlayer];
+        winners.add(GameRules.partnerOf(winners.first));
+        return (
+          state: next.copyWith(
+            phase: TurnPhase.gameOver,
+            clearDice: true,
+            // The winning team first, then the other team.
+            ranking: [
+              ...winners,
+              ...state.players.where((p) => !winners.contains(p)),
+            ],
+          ),
+          event: GameEvent.gameOver,
+        );
+      }
+    } else if (_allHome(tokens[mover]!)) {
       final ranking = [...state.ranking, mover];
       final left = state.players.where((p) => !ranking.contains(p)).toList();
       if (left.length == 1) {
@@ -123,12 +150,14 @@ class LudoEngine {
   }
 
   List<int> _movable(GameState state, int dice) {
-    final progress = state.tokens[state.currentPlayer]!;
+    final progress = state.tokens[movingColor(state)]!;
     return [
       for (var i = 0; i < progress.length; i++)
         if (TokenLogic.destination(progress[i], dice) != null) i,
     ];
   }
+
+  bool _allHome(List<int> tokens) => tokens.every((p) => p == GameRules.home);
 
   GameState _rollAgain(GameState s) => s.copyWith(
     phase: TurnPhase.awaitingRoll,

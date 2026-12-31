@@ -64,7 +64,7 @@ class _DiceWidgetState extends State<DiceWidget>
         child: RotationTransition(
           turns: _spin,
           child: CustomPaint(
-            size: const Size.square(72),
+            size: const Size.square(60),
             painter: _DicePainter(
               widget.rolling ? null : value,
               widget.color.paint,
@@ -97,18 +97,25 @@ class _DicePainter extends CustomPainter {
       Offset.zero & size,
       Radius.circular(size.width * 0.2),
     );
-    canvas.drawRRect(face, Paint()..color = colour);
-    final white = Paint()..color = Colors.white;
+    canvas.drawRRect(face, Paint()..color = Colors.white);
+    canvas.drawRRect(
+      face.deflate(1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = colour,
+    );
+    final pip = Paint()..color = const Color(0xFF17181A);
     final u = size.width / 4;
     if (value == null) {
       // No value yet, or still rolling.
       for (var i = 0; i < 3; i++) {
-        canvas.drawCircle(Offset(u * (i + 1), u * 2), u * 0.2, white);
+        canvas.drawCircle(Offset(u * (i + 1), u * 2), u * 0.2, pip);
       }
       return;
     }
     for (final (x, y) in _pips[value]!) {
-      canvas.drawCircle(Offset(x * u, y * u), min(u * 0.34, 7), white);
+      canvas.drawCircle(Offset(x * u, y * u), min(u * 0.34, 6), pip);
     }
   }
 

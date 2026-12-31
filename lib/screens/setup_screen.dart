@@ -59,7 +59,6 @@ class _SetupScreenState extends State<SetupScreen> {
       },
       child: GameBackground(
         child: Scaffold(
-          backgroundColor: Colors.transparent,
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -74,11 +73,11 @@ class _SetupScreenState extends State<SetupScreen> {
                       alignment: WrapAlignment.center,
                       children: [
                         ArcadeButton(
-                          label: 'BACK',
+                          label: 'Back',
                           onPressed: () => Navigator.maybePop(context),
                         ),
                         ArcadeButton(
-                          label: _pickingColours ? 'PLAY' : 'NEXT',
+                          label: _pickingColours ? 'Start' : 'Next',
                           onPressed: !_pickingColours
                               ? _next
                               : (_ready ? () => _start(_colours) : null),
@@ -96,7 +95,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   Widget _countPanel() => ArcadePanel(
-    title: 'SELECT PLAYERS',
+    title: 'Players',
     child: Column(
       children: [
         for (final n in [2, 3, 4])
@@ -105,16 +104,12 @@ class _SetupScreenState extends State<SetupScreen> {
             selected: _count == n,
             leading: Icon(
               _count == n ? Icons.check_circle : Icons.circle_outlined,
-              color: gold,
+              color: Theme.of(context).colorScheme.primary,
               size: 36,
             ),
             title: Text(
-              '$n PLAYERS',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-              ),
+              n == 4 ? '4 players (2 v 2)' : '$n players',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
       ],
@@ -122,7 +117,7 @@ class _SetupScreenState extends State<SetupScreen> {
   );
 
   Widget _colourPanel() => ArcadePanel(
-    title: _count == 2 ? 'SELECT YOUR COLOUR' : 'SELECT $_count COLOURS',
+    title: _count == 2 ? 'Your colour' : 'Choose $_count colours',
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -149,8 +144,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       _chosen.contains(c)
                           ? Icons.check_circle
                           : Icons.circle_outlined,
-                      color: Color.lerp(c.paint, Colors.white, 0.25),
-                      size: 46,
+                      color: c.paint,
+                      size: 32,
                     ),
                   ],
                 ),

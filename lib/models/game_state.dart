@@ -41,6 +41,9 @@ class GameState {
 
   PlayerColor get currentPlayer => players[currentIndex];
 
+  /// Four players always play as two diagonal teams.
+  bool get teamPlay => players.length == 4;
+
   /// Unique for every roll. A dice result is only valid for one turnId.
   String get turnId => '$gameId-$turnNumber';
 

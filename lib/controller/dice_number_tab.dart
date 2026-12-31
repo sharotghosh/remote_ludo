@@ -36,7 +36,9 @@ class _DiceNumberTabState extends State<DiceNumberTab> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: request?.dice.player.paint ?? Colors.white12,
+            color:
+                request?.dice.player.paint ??
+                Theme.of(context).colorScheme.outlineVariant,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -44,7 +46,11 @@ class _DiceNumberTabState extends State<DiceNumberTab> {
                 ? 'Waiting for a controlled turn...'
                 : "${request.dice.player.label.toUpperCase()}'S TURN",
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: request == null ? null : Colors.white,
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -77,7 +83,7 @@ class _DiceNumberTabState extends State<DiceNumberTab> {
         const SizedBox(height: 20),
         Center(
           child: ArcadeButton(
-            label: 'SEND DICE',
+            label: 'Send dice',
             onPressed: canSend && _value != null
                 ? () => session.sendDice(_value!)
                 : null,

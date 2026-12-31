@@ -21,9 +21,10 @@ abstract final class TokenLogic {
   ) {
     final square = GameRules.trackSquare(mover, progress);
     if (square == null || GameRules.safeSquares.contains(square)) return [];
+    final partner = state.teamPlay ? GameRules.partnerOf(mover) : null;
     return [
       for (final color in state.players)
-        if (color != mover)
+        if (color != mover && color != partner)
           for (var i = 0; i < GameRules.tokensPerPlayer; i++)
             if (GameRules.trackSquare(color, state.tokens[color]![i]) == square)
               (color: color, index: i),

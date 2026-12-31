@@ -40,9 +40,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
           return DefaultTabController(
             length: 2,
             child: Scaffold(
-              backgroundColor: Colors.transparent,
               appBar: AppBar(
-                backgroundColor: Colors.transparent,
                 title: const Text('Remote Controller'),
                 actions: [
                   ConnectionIndicator(
@@ -108,7 +106,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: ArcadePanel(
-          title: 'JOIN GAME',
+          title: 'Join game',
           child: Column(
             children: [
               const Text(
@@ -134,7 +132,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
                 decoration: const InputDecoration(labelText: 'PIN'),
               ),
               ArcadeButton(
-                label: 'CONNECT',
+                label: 'Connect',
                 onPressed: busy
                     ? null
                     : () => _session.connect(_address.text, _pin.text),

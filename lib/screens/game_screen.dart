@@ -96,9 +96,7 @@ class _GameScreenState extends State<GameScreen> {
       },
       child: GameBackground(
         child: Scaffold(
-          backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
             title: const Text('Ludo'),
             actions: [
               ListenableBuilder(
@@ -221,7 +219,12 @@ class _GameScreenState extends State<GameScreen> {
             .where((p) => p == GameRules.home)
             .length,
         active: active,
-        place: state.ranking.indexOf(color) + 1,
+        // Teams have no 2nd to 4th place: only the winners are marked.
+        place: state.teamPlay
+            ? (state.ranking.take(2).contains(color) ? 1 : 0)
+            : state.ranking.indexOf(color) + 1,
+        // Red and Yellow are team 1, Green and Blue team 2.
+        team: state.teamPlay ? color.index % 2 + 1 : null,
         remote: _host.controls(color),
         dice: _game.lastRoller == color ? _game.lastRoll : null,
         rolling: active && _game.rolling,

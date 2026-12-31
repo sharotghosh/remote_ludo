@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-const gold = Color(0xFFFFC53D);
-const deepBlue = Color(0xFF0B3C91);
-
-/// A blue panel with a gold edge and a big title.
+/// A titled section with a thin border.
 class ArcadePanel extends StatelessWidget {
   const ArcadePanel({required this.title, required this.child, super.key});
 
@@ -12,35 +9,20 @@ class ArcadePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       constraints: const BoxConstraints(maxWidth: 420),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const RadialGradient(
-          radius: 1.1,
-          colors: [Color(0xFF1668D8), deepBlue],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: gold, width: 3),
-        boxShadow: [
-          BoxShadow(color: gold.withValues(alpha: 0.45), blurRadius: 18),
-        ],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Material(
         type: MaterialType.transparency,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: gold,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                shadows: [Shadow(offset: Offset(0, 3), color: Colors.black54)],
-              ),
-            ),
+            Text(title, style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
             child,
           ],
@@ -61,12 +43,8 @@ class ArcadeButton extends StatelessWidget {
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF1668D8),
-        foregroundColor: Colors.white,
-        minimumSize: const Size(160, 52),
-        side: const BorderSide(color: gold, width: 3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+        minimumSize: const Size(140, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       child: Text(label),
     );
