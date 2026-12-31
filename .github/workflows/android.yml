@@ -16,6 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.9'
       - name: Generate the Android folder
         run: flutter create --platforms=android --org com.example --project-name remote_ludo .
       - name: Allow local network connections
