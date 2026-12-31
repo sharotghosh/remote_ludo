@@ -11,6 +11,7 @@ class PlayerCard extends StatelessWidget {
     required this.homeCount,
     required this.active,
     required this.place,
+    required this.remote,
     required this.dice,
     required this.rolling,
     required this.onRoll,
@@ -23,6 +24,9 @@ class PlayerCard extends StatelessWidget {
 
   /// 1, 2, 3... once finished, otherwise 0.
   final int place;
+
+  /// Dice chosen by the remote controller. Always shown to the players.
+  final bool remote;
 
   /// This player's last roll, if theirs was the most recent.
   final int? dice;
@@ -66,13 +70,28 @@ class PlayerCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 FittedBox(
-                  child: Text(
-                    color.label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        color.label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      if (remote)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 4),
+                          child: Icon(
+                            Icons.settings_remote,
+                            size: 16,
+                            color: _gold,
+                            semanticLabel: 'Remote dice',
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 4),

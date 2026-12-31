@@ -18,6 +18,13 @@ jobs:
           channel: stable
       - name: Generate the Android folder
         run: flutter create --platforms=android --org com.example --project-name remote_ludo .
+      - name: Allow local network connections
+        run: |
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          # Targeting 36 avoids Android 17's extra local network prompt.
+          sed -i 's/flutter\.targetSdkVersion/36/' android/app/build.gradle.kts
+          grep -q INTERNET android/app/src/main/AndroidManifest.xml
+          grep -q 'targetSdk = 36' android/app/build.gradle.kts
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test

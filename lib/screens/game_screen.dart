@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../game/dice_logic.dart';
@@ -5,9 +7,12 @@ import '../game/game_controller.dart';
 import '../game/game_rules.dart';
 import '../models/game_state.dart';
 import '../models/player.dart';
+import '../remote/host_session.dart';
+import '../widgets/connection_indicator.dart';
 import '../widgets/game_background.dart';
 import '../widgets/ludo_board.dart';
 import '../widgets/player_card.dart';
+import '../widgets/remote_dialog.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({required this.players, super.key});
@@ -20,17 +25,42 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   late final GameController _game;
+  late final HostSession _host;
 
   @override
   void initState() {
     super.initState();
     final dice = RandomDiceSource();
-    _game = GameController(players: widget.players, diceSourceFor: (_) => dice);
+    _host = HostSession(players: widget.players);
+    _game = GameController(
+      players: widget.players,
+      diceSourceFor: (color) => _host.controls(color) ? _host : dice,
+    );
+    _game.addListener(_requestRemoteDice);
+    _host.addListener(_requestRemoteDice);
+  }
+
+  /// A controlled colour's turn asks Phone 2 at once, without a tap.
+  void _requestRemoteDice() {
+    scheduleMicrotask(() {
+      if (mounted &&
+          _game.canRoll &&
+          _host.controls(_game.state.currentPlayer)) {
+        _game.roll();
+      }
+    });
+  }
+
+  void _restart() {
+    _game.restart();
+    // After the restart, so the old request is dropped silently.
+    _host.cancelPending();
   }
 
   @override
   void dispose() {
     _game.dispose();
+    _host.dispose();
     super.dispose();
   }
 
@@ -71,18 +101,38 @@ class _GameScreenState extends State<GameScreen> {
             backgroundColor: Colors.transparent,
             title: const Text('Ludo'),
             actions: [
+              ListenableBuilder(
+                listenable: _host,
+                builder: (context, _) => Row(
+                  children: [
+                    if (_host.hosting)
+                      ConnectionIndicator(connected: _host.connected),
+                    IconButton(
+                      tooltip: 'Remote controller',
+                      icon: Badge(
+                        isLabelVisible: _host.approvalWaiting,
+                        child: const Icon(Icons.settings_remote),
+                      ),
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => RemoteDialog(host: _host),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               IconButton(
                 tooltip: 'Restart game',
                 icon: const Icon(Icons.restart_alt),
                 onPressed: () async {
-                  if (await _confirm('Restart the game?')) _game.restart();
+                  if (await _confirm('Restart the game?')) _restart();
                 },
               ),
             ],
           ),
           body: SafeArea(
             child: ListenableBuilder(
-              listenable: _game,
+              listenable: Listenable.merge([_game, _host]),
               builder: (context, _) => OrientationBuilder(builder: _layout),
             ),
           ),
@@ -172,11 +222,20 @@ class _GameScreenState extends State<GameScreen> {
             .length,
         active: active,
         place: state.ranking.indexOf(color) + 1,
+        remote: _host.controls(color),
         dice: _game.lastRoller == color ? _game.lastRoll : null,
         rolling: active && _game.rolling,
         onRoll: active && _game.canRoll ? _game.roll : null,
       ),
     );
+  }
+
+  String _statusText() {
+    final waiting = _host.waitingFor;
+    if (waiting == null) return _game.message;
+    return _host.connected
+        ? '${waiting.label}: waiting for the remote controller...'
+        : '${waiting.label}: controller disconnected. Waiting for it to return.';
   }
 
   Widget _status() {
@@ -188,7 +247,7 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(_game.message, textAlign: TextAlign.center),
+            child: Text(_statusText(), textAlign: TextAlign.center),
           ),
           // Buttons as well as board taps, for easier and accessible control.
           SizedBox(
@@ -199,7 +258,7 @@ class _GameScreenState extends State<GameScreen> {
                 children: [
                   if (over)
                     FilledButton(
-                      onPressed: _game.restart,
+                      onPressed: _restart,
                       child: const Text('Play again'),
                     ),
                   for (final i in _game.movableTokens)

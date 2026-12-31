@@ -2,17 +2,28 @@
 
 ## Status
 
-| Phase | State |
-|---|---|
-| 1. Local Ludo game and engine | Written. Engine and controller tests pass. **Not yet built or run on a phone.** |
-| 2-11. Controller screen, connections, remote dice, recovery, APKs | Not started |
+Built: local Ludo game, controller screen, remote dice over **Local Wi-Fi**.
+Not built: Internet (Firebase), Wi-Fi Direct, Bluetooth, release APK.
+**Not yet built or run on a phone.**
 
-The app is currently a pass-and-play Ludo game with random dice only.
+Checked during development: 21 engine, controller and socket tests with Dart
+3.14.5 (small stand-ins for `flutter_test` and `foundation`), and static
+analysis of `lib/` against Flutter 3.47.9. `flutter test`, the screen test and
+the Android build first run in your GitHub build.
 
-Checked during development: 18 engine and controller tests with Dart 3.14.5,
-using small stand-ins for `flutter_test` and `ChangeNotifier`; static analysis
-of `lib/` against the Flutter 3.47.9 framework source. **Not** run: `flutter
-test`, `test/widget_test.dart`, any Android build.
+## Using the remote
+
+1. Install the same APK on both phones. Join both to the same Wi-Fi, or turn on
+   Phone 1's hotspot and join Phone 2 to it.
+2. Phone 1: Play Ludo, choose players, tap the remote icon at the top.
+3. Phone 2: Remote Controller, type the address and PIN, Connect.
+4. Phone 1: ALLOW.
+5. Phone 2: SELECT PLAYER tab, switch on the colours. DICE NUMBER tab: when a
+   colour's turn arrives, pick a number and SEND DICE.
+
+Keep Phone 1's screen on. Leaving the game screen ends the connection. A small
+remote icon marks controlled colours. The connection is not encrypted, so use a
+network you trust.
 
 ## Option A: get an APK without installing Flutter
 
@@ -23,7 +34,7 @@ test`, `test/widget_test.dart`, any Android build.
 ```bash
 git init
 git add .
-git commit -m "Phase 1"
+git commit -m "Remote dice"
 git branch -M main
 git remote add origin https://github.com/YOUR_NAME/remote_ludo.git
 git push -u origin main
@@ -57,15 +68,14 @@ For an APK: `flutter build apk --debug`, found at
 
 A signed release APK comes in Phase 11.
 
-## Phone test checklist for Phase 1
+## Two-phone test checklist
 
-- [ ] Start games with 2, 3 and 4 colours
-- [ ] A token leaves the yard only on a six
-- [ ] Capture works; no capture on stars or start squares
-- [ ] Exact number needed to finish
-- [ ] Restart during a moving token works
-- [ ] Portrait, landscape, light and dark mode look right
-- [ ] Tokens are easy to tap, including stacked ones
+- [ ] Phone 2 connects and Phone 1 asks to ALLOW
+- [ ] Wrong PIN is refused
+- [ ] Blue and Green controlled, Red and Yellow random
+- [ ] Turn Phone 2's Wi-Fi off during a request, then on: same request returns
+- [ ] Restart the game during a request
+- [ ] Capture, six-to-enter and winning still work
 
 ## Files
 
@@ -74,7 +84,10 @@ lib/main.dart            start-up
 lib/app/                 app, routes, theme
 lib/models/              player, game_state, dice_request
 lib/game/                rules, engine, controller, dice source, board geometry
-lib/screens/             home, setup, game
+lib/screens/             home, setup, game, controller
+lib/connection/          transport interface, Wi-Fi transport
+lib/remote/              host and controller sessions
+lib/controller/          the two controller tabs
 lib/widgets/             board, token, dice, player card
 test/                    engine, controller and screen tests
 .github/workflows/       cloud test and APK build
